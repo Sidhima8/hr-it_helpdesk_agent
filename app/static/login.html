@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In · Acme HR & IT Helpdesk</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg-1: #efe9ff;
+      --bg-2: #e6f2ff;
+      --bg-3: #f7ecff;
+      --ink: #2a2159;
+      --ink-soft: #595084;
+      --muted: #7c74a5;
+      --glass: rgba(255, 255, 255, 0.84);
+      --input-bg: rgba(246, 244, 255, 0.9);
+      --border: rgba(124, 108, 224, 0.22);
+      --blob-1: #c4b5fd;
+      --blob-2: #a5f3fc;
+      --blob-3: #f5d0fe;
+      --shadow: 0 24px 60px rgba(102, 74, 210, 0.20);
+      --grad: linear-gradient(135deg, #8b5cf6 0%, #6366f1 55%, #38bdf8 100%);
+      --err-bg: rgba(244, 63, 94, 0.12);
+      --err: #be123c;
+    }
+    [data-theme="dark"] {
+      --bg-1: #0b0d1d;
+      --bg-2: #0f172a;
+      --bg-3: #16102d;
+      --ink: #f1efff;
+      --ink-soft: #c7c2ea;
+      --muted: #938db8;
+      --glass: rgba(22, 20, 44, 0.84);
+      --input-bg: rgba(34, 30, 64, 0.9);
+      --border: rgba(167, 139, 250, 0.24);
+      --blob-1: #4c1d95;
+      --blob-2: #0e7490;
+      --blob-3: #701a75;
+      --shadow: 0 26px 68px rgba(0, 0, 0, 0.52);
+      --grad: linear-gradient(135deg, #8b5cf6 0%, #6366f1 55%, #38bdf8 100%);
+      --err-bg: rgba(244, 63, 94, 0.18);
+      --err: #fda4af;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-3) 48%, var(--bg-2) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(75px); opacity: 0.52;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .blob.b1 { width: 420px; height: 420px; background: var(--blob-1); top: -110px; left: -90px; }
+    .blob.b2 { width: 460px; height: 460px; background: var(--blob-2); bottom: -140px; right: -80px; animation-delay: -5s; }
+    .blob.b3 { width: 320px; height: 320px; background: var(--blob-3); top: 32%; right: 20%; opacity: 0.38; animation-delay: -9s; }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(24px, -16px) scale(1.06); }
+    }
+
+    .theme-btn {
+      position: fixed;
+      top: 20px;
+      right: 22px;
+      z-index: 5;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 430px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+      border-radius: 30px;
+      padding: 32px 30px 28px;
+      box-shadow: var(--shadow);
+    }
+    .ghost-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 12px;
+      perspective: 700px;
+    }
+    .ghost-orb {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.65), rgba(139,92,246,0.22) 60%, rgba(56,189,248,0.18));
+      border: 1.5px solid var(--border);
+      box-shadow: 0 14px 34px rgba(124, 92, 255, 0.25);
+    }
+    .ghost-orb canvas { width: 112px; height: 112px; border-radius: 50%; display: block; }
+    .ghost-orb img {
+      width: 78px;
+      height: auto;
+      transform-style: preserve-3d;
+      will-change: transform;
+      filter: drop-shadow(0 10px 18px rgba(91,72,180,0.32));
+    }
+
+    h1 { margin: 0; text-align: center; font-size: 1.48rem; letter-spacing: -0.02em; }
+    .sub { margin: 5px 0 20px; text-align: center; color: var(--muted); font-size: 0.86rem; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tab.active {
+      background: var(--grad);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--ink);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--grad);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(99, 102, 241, 0.32);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .submit-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .error-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--err-bg);
+      color: var(--err);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .error-box.show { display: block; }
+    .foot {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <button type="button" class="theme-btn" id="themeToggle" title="Toggle light/dark mode" aria-label="Toggle theme">
+    <span id="themeIcon">🌙</span>
+  </button>
+
+  <main class="login-card">
+    <div class="ghost-wrap">
+      <div class="ghost-orb" id="loginOrb">
+        <canvas id="loginGhost3d" aria-label="Interactive 3D Helpdesk Ghost"></canvas>
+        <img src="/static/ghost.png?v=4" alt="Helpdesk AI" id="loginGhost" style="display:none;" />
+      </div>
+    </div>
+    <h1>Acme HR &amp; IT Helpdesk</h1>
+    <p class="sub">Sign in to access your private conversations &amp; settings</p>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tabLogin">Sign In</button>
+      <button type="button" class="tab" id="tabRegister">Create Account</button>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginId">Username or Email</label>
+        <input id="loginId" type="text" placeholder="Enter username or email" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="loginPw">Password</label>
+        <input id="loginPw" type="password" placeholder="Enter password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="submit-btn" id="loginBtn">Sign In</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <div class="field">
+        <label for="regUser">Username</label>
+        <input id="regUser" type="text" placeholder="e.g. priya_n" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="regEmail">Email address</label>
+        <input id="regEmail" type="email" placeholder="you@company.com" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="regPhone">Phone number (optional)</label>
+        <input id="regPhone" type="tel" placeholder="+91-98765-43210" autocomplete="tel" />
+      </div>
+      <div class="field">
+        <label for="regPw">Password (8+ chars, letters &amp; numbers)</label>
+        <input id="regPw" type="password" placeholder="Create a strong password" autocomplete="new-password" required />
+      </div>
+      <button type="submit" class="submit-btn" id="regBtn">Create Account</button>
+    </form>
+
+    <div class="foot">Protected by hashed sessions · Per-user isolated chat history</div>
+  </main>
+
+  <script src="/static/ghost3d.js?v=2"></script>
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const errorBox = document.getElementById("errorBox");
+    const loginGhost = document.getElementById("loginGhost");
+
+    function applyTheme(theme) {
+      const val = theme === "dark" ? "dark" : "light";
+      root.setAttribute("data-theme", val);
+      themeIcon.textContent = val === "dark" ? "☀️" : "🌙";
+      localStorage.setItem("helpdesk_theme", val);
+    }
+    applyTheme(localStorage.getItem("helpdesk_theme") || "light");
+    themeToggle.addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    function showErr(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("show");
+    }
+    function clearErr() {
+      errorBox.textContent = "";
+      errorBox.classList.remove("show");
+    }
+
+    tabLogin.addEventListener("click", () => {
+      clearErr();
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+    });
+    tabRegister.addEventListener("click", () => {
+      clearErr();
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      registerForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErr();
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            identifier: document.getElementById("loginId").value.trim(),
+            password: document.getElementById("loginPw").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showErr(data.detail || "Sign in failed.");
+          return;
+        }
+        if (data.user && data.user.theme) localStorage.setItem("helpdesk_theme", data.user.theme);
+        window.location.href = "/";
+      } catch (err) {
+        showErr("Network error: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErr();
+      const btn = document.getElementById("regBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("regUser").value.trim(),
+            email: document.getElementById("regEmail").value.trim(),
+            phone: document.getElementById("regPhone").value.trim(),
+            password: document.getElementById("regPw").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showErr(data.detail || "Account creation failed.");
+          return;
+        }
+        window.location.href = "/";
+      } catch (err) {
+        showErr("Network error: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Real WebGL 3D ghost tracking on login page (PNG fallback if WebGL unavailable)
+    const loginGhost3dCtrl = window.initGhost3D
+      ? window.initGhost3D(document.getElementById("loginGhost3d"), loginGhost)
+      : null;
+    if (!loginGhost3dCtrl) {
+      let tx = 0, ty = 0, cx = 0, cy = 0;
+      window.addEventListener("mousemove", (e) => {
+        const rect = loginGhost.getBoundingClientRect();
+        const gx = rect.left + rect.width / 2;
+        const gy = rect.top + rect.height / 2;
+        const dx = (e.clientX - gx) / (window.innerWidth * 0.4);
+        const dy = (e.clientY - gy) / (window.innerHeight * 0.4);
+        tx = Math.max(-1, Math.min(1, dx));
+        ty = Math.max(-1, Math.min(1, dy));
+      });
+      (function tick() {
+        cx += (tx - cx) * 0.08;
+        cy += (ty - cy) * 0.08;
+        loginGhost.style.transform = `translate(${(cx * 8).toFixed(2)}px, ${(cy * 6).toFixed(2)}px) rotateY(${(cx * 22).toFixed(2)}deg) rotateX(${(-cy * 16).toFixed(2)}deg)`;
+        requestAnimationFrame(tick);
+      })();
+    }
+  </script>
+</body>
+</html>
